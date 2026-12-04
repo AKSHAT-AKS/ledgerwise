@@ -77,6 +77,24 @@ class FinanceServiceTest {
         assertEquals(0, trend.get(0).get("incomePercent"));
     }
 
+
+    @Test
+    void cashFlowTrendHandlesSixCompletelyEmptyMonths() {
+        when(transactions.findByTypeAndTransactionDateBetween(
+                any(TransactionType.class), any(LocalDate.class), any(LocalDate.class)))
+                .thenReturn(List.of());
+
+        var trend = finance.cashFlowTrend("2026-11");
+
+        assertEquals(6, trend.size());
+        for (var row : trend) {
+            assertEquals(BigDecimal.ZERO, row.get("income"));
+            assertEquals(BigDecimal.ZERO, row.get("expense"));
+            assertEquals(0, row.get("incomePercent"));
+            assertEquals(0, row.get("expensePercent"));
+        }
+    }
+
     private FinancialTransaction transaction(String description, String amount, TransactionType type) {
         FinancialTransaction t = new FinancialTransaction();
         t.setDescription(description);
