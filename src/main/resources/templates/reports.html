@@ -23,6 +23,8 @@
             </form>
         </div>
 
+        <p class="notice" th:if="${invalidMonth}">The selected month was invalid. Showing the current month instead.</p>
+
         <section class="summary-grid">
             <div class="stat-card">
                 <span class="stat-label">Income</span>
