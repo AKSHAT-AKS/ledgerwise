@@ -159,6 +159,23 @@ class WebPageTests {
                 .andExpect(model().attribute("transactions", org.hamcrest.Matchers.hasSize(2)));
     }
 
+
+    @Test
+    void invalidReportMonthFallsBackToCurrentMonth() throws Exception {
+        mockMvc.perform(get("/reports").param("month", "not-a-month"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("invalidMonth", true))
+                .andExpect(model().attribute("month", java.time.YearMonth.now().toString()));
+    }
+
+    @Test
+    void validReportMonthIsAccepted() throws Exception {
+        mockMvc.perform(get("/reports").param("month", "2026-02"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("invalidMonth", false))
+                .andExpect(model().attribute("month", "2026-02"));
+    }
+
     private FinancialTransaction createTransaction(String description, String amount,
                                                    TransactionType type, Category category,
                                                    LocalDate date) {
