@@ -1,0 +1,30 @@
+from playwright.sync_api import sync_playwright, expect
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    page = browser.new_page(accept_downloads=True)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto("http://127.0.0.1:8765/")
+    expect(page.locator("#rows tr")).to_have_count(5)
+    expect(page.locator("#stats")).to_contain_text("20,101")
+    page.locator("#entry [name=label]").fill("Sample regression test")
+    page.locator("#entry [name=amount]").fill("42.50")
+    page.locator("#entry [name=category]").select_option("Food")
+    page.locator("#entry button[type=submit], #entry button:not([type])").click()
+    expect(page.locator("#rows")).to_contain_text("Sample regression test")
+    row = page.locator("#rows tr").filter(has_text="Sample regression test")
+    row.get_by_role("button", name="Edit").click()
+    page.locator("#entry [name=amount]").fill("55.00")
+    page.locator("#entry button:not([type])").click()
+    expect(row).to_contain_text("55.00")
+    page.locator("#query").fill("Sample regression test")
+    expect(page.locator("#rows tr")).to_have_count(1)
+    with page.expect_download() as download:
+        page.locator("#export").click()
+    assert download.value.suggested_filename.endswith(".csv")
+    row.get_by_role("button", name="Delete").click()
+    expect(page.locator("#rows")).to_contain_text("No matching")
+    page.locator("#reset").click()
+    expect(page.locator("#rows tr")).to_have_count(5)
+    assert not errors, errors
+    browser.close()
