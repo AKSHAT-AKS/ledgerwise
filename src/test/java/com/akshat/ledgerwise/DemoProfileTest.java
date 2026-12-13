@@ -49,4 +49,27 @@ class DemoProfileTest {
             .andExpect(status().isOk())
             .andExpect(content().string(org.hamcrest.Matchers.containsString("Sample groceries")));
     }
+    @Test
+    void reportsAndDashboardAreReadableWithoutCaching() throws Exception {
+        for (String route : new String[]{"/", "/reports", "/budgets", "/transactions"}) {
+            mvc.perform(get(route))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "no-store"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+        }
+    }
+
+    @Test
+    void headHealthAndOtherWriteMethodsRespectDemoContract() throws Exception {
+        mvc.perform(head("/health")).andExpect(status().isOk())
+            .andExpect(content().string(""));
+        for (String method : new String[]{"PUT", "PATCH", "DELETE", "OPTIONS"}) {
+            mvc.perform(request(org.springframework.http.HttpMethod.valueOf(method), "/transactions"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(header().string("Allow", "GET, HEAD"));
+        }
+        mvc.perform(get("/unknown-demo-route")).andExpect(status().isForbidden());
+    }
+
 }
