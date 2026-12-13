@@ -1,3 +1,4 @@
+import csv
 from playwright.sync_api import sync_playwright, expect
 with sync_playwright() as p:
     browser = p.chromium.launch()
@@ -30,6 +31,23 @@ with sync_playwright() as p:
     expect(page.locator("#rows")).to_contain_text("No matching")
     page.locator("#reset").click()
     expect(page.locator("#rows tr")).to_have_count(5)
+    # Parse the downloaded CSV to verify formula neutralization and quoting.
+    for label in ['=1+1', '+1+1', '-1+1', '@SUM(1,2)', 'Sample, "quoted"']:
+        page.locator("#entry [name=label]").fill(label)
+        page.locator("#entry [name=amount]").fill("12.34")
+        page.locator("#entry [name=category]").select_option("Food")
+        page.locator("#entry button:not([type])").click()
+        expect(page.locator("#rows")).to_contain_text(label)
+    with page.expect_download() as security_download:
+        page.locator("#export").click()
+    with open(security_download.value.path(), encoding="utf-8", newline="") as csv_file:
+        exported = list(csv.DictReader(csv_file))
+    descriptions = {record["Description"]: record["Amount"] for record in exported}
+    for label in ['=1+1', '+1+1', '-1+1', '@SUM(1,2)']:
+        assert descriptions.get("'" + label) == "12.34", descriptions
+        assert label not in descriptions, descriptions
+    assert descriptions.get('Sample, "quoted"') == "12.34", descriptions
+    page.locator("#reset").click()
     # Reloading the root must restore the synthetic seed, not persist edits.
     page.locator("#rows tr").filter(has_text="Groceries").get_by_role("button", name="Delete").click()
     expect(page.locator("#rows tr")).to_have_count(4)
