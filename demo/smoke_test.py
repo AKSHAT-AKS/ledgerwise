@@ -4,7 +4,11 @@ with sync_playwright() as p:
     page = browser.new_page(accept_downloads=True)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto("http://127.0.0.1:8765/")
+    response = page.goto("http://127.0.0.1:8765/")
+    assert response is not None and response.status == 200
+    expect(page).to_have_title("LedgerWise — interactive sandbox")
+    expect(page.get_by_role("heading", name="LedgerWise", exact=True)).to_be_visible()
+    expect(page.get_by_text("Independent browser sandbox.", exact=True)).to_be_visible()
     expect(page.locator("#rows tr")).to_have_count(5)
     expect(page.locator("#stats")).to_contain_text("20,101")
     page.locator("#entry [name=label]").fill("Sample regression test")
@@ -26,5 +30,11 @@ with sync_playwright() as p:
     expect(page.locator("#rows")).to_contain_text("No matching")
     page.locator("#reset").click()
     expect(page.locator("#rows tr")).to_have_count(5)
+    # Reloading the root must restore the synthetic seed, not persist edits.
+    page.locator("#rows tr").filter(has_text="Groceries").get_by_role("button", name="Delete").click()
+    expect(page.locator("#rows tr")).to_have_count(4)
+    page.reload()
+    expect(page.locator("#rows tr")).to_have_count(5)
+    expect(page.locator("#rows")).to_contain_text("Groceries")
     assert not errors, errors
     browser.close()
