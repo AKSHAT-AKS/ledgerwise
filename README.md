@@ -36,7 +36,20 @@
 
 4. Open [http://localhost:8080](http://localhost:8080).
 
-The default H2 database is file-backed at `./data/ledgerwise`, so entries survive application restarts. The H2 console is available at [http://localhost:8080/h2-console](http://localhost:8080/h2-console) while the app is running. Use JDBC URL `jdbc:h2:file:./data/ledgerwise`, username `sa`, and an empty password.
+The default H2 database is file-backed at `./data/ledgerwise`, so entries survive application restarts. The H2 console is **disabled by default**. If you need it for isolated local development, opt in explicitly:
+
+**PowerShell**
+```powershell
+$env:SPRING_H2_CONSOLE_ENABLED="true"
+mvn spring-boot:run
+```
+
+**Linux/macOS**
+```bash
+SPRING_H2_CONSOLE_ENABLED=true mvn spring-boot:run
+```
+
+The console is an administrative database interface. Keep this opt-in limited to a trusted local environment; never enable it on a public deployment.
 
 ## Run with PostgreSQL
 
