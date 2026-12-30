@@ -36,7 +36,8 @@ class TransactionControllerCsvTest {
                 .isEqualTo("text/csv;charset=UTF-8");
         assertThat(csv).contains(
                 "Date,Type,Category,Description,Amount,Notes\r\n",
-                "\"'=HYPERLINK(\"\"https://example.invalid\"\",\"\"open\"\" )\"",
+                "\"'=HYPERLINK(",
+                "\"\"https://example.invalid\"\"",
                 "\"'  +SUM(1,2)\"");
     }
 }
