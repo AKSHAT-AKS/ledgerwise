@@ -49,6 +49,7 @@ class DemoProfileTest {
             .andExpect(status().isOk())
             .andExpect(content().string(org.hamcrest.Matchers.containsString("Sample groceries")));
     }
+
     @Test
     void reportsAndDashboardAreReadableWithoutCaching() throws Exception {
         for (String route : new String[]{"/", "/reports", "/budgets", "/transactions"}) {
@@ -72,4 +73,20 @@ class DemoProfileTest {
         mvc.perform(get("/unknown-demo-route")).andExpect(status().isForbidden());
     }
 
+    @Test
+    void rejectedRequestsRetainSecurityHeaders() throws Exception {
+        mvc.perform(post("/transactions"))
+            .andExpect(status().isMethodNotAllowed())
+            .andExpect(header().string("Cache-Control", "no-store"))
+            .andExpect(header().string("X-Frame-Options", "DENY"))
+            .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+            .andExpect(header().string("Referrer-Policy", "no-referrer"));
+
+        mvc.perform(get("/unknown-demo-route"))
+            .andExpect(status().isForbidden())
+            .andExpect(header().string("Cache-Control", "no-store"))
+            .andExpect(header().string("X-Frame-Options", "DENY"))
+            .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+            .andExpect(header().string("Referrer-Policy", "no-referrer"));
+    }
 }
