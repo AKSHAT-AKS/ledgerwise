@@ -37,7 +37,7 @@ class TransactionControllerCsvTest {
         assertThat(csv).isEqualTo(
                 "Date,Type,Category,Description,Amount,Notes\r\n"
                 + "\"2026-12-30\",\"EXPENSE\",\"Food & Dining\","
-                + "\"'=HYPERLINK(\"\"https://example.invalid\"\",\"\"open\"\" )\","
+                + "\"'=HYPERLINK(\"\"https://example.invalid\"\",\"\"open\"")\","
                 + "\"12.50\",\"'  +SUM(1,2)\"\r\n");
     }
 
