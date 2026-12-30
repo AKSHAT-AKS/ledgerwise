@@ -37,7 +37,7 @@ class TransactionControllerCsvTest {
         assertThat(csv).isEqualTo(
                 "Date,Type,Category,Description,Amount,Notes\r\n"
                 + "\"2026-12-30\",\"EXPENSE\",\"Food & Dining\","
-                + "\"'=HYPERLINK(\"\"https://example.invalid\"\",\"\"open\"\")\","
+                + "\"'=HYPERLINK(\"\"https://example.invalid\"\",\"\"open\"\" )\","
                 + "\"12.50\",\"'  +SUM(1,2)\"\r\n");
     }
 
@@ -57,6 +57,9 @@ class TransactionControllerCsvTest {
                 null, null, null, null, null);
         String csv = new String(response.getBody(), StandardCharsets.UTF_8);
 
-        assertThat(csv).contains("\"'\u2003@SUM(1,2)\"");
+        assertThat(csv).isEqualTo(
+                "Date,Type,Category,Description,Amount,Notes\r\n"
+                + "\"2026-12-30\",\"EXPENSE\",\"Food & Dining\","
+                + "\"'\u2003@SUM(1,2)\",\"1.00\",\"\"\r\n");
     }
 }
