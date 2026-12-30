@@ -5,6 +5,7 @@ import com.akshat.ledgerwise.model.FinancialTransaction;
 import com.akshat.ledgerwise.model.TransactionType;
 import com.akshat.ledgerwise.service.FinanceService;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -29,12 +30,13 @@ class TransactionControllerCsvTest {
 
         ResponseEntity<byte[]> response = new TransactionController(finance).export(
                 null, null, null, null, null);
-        String csv = new String(response.getBody(), java.nio.charset.StandardCharsets.UTF_8);
+        String csv = new String(response.getBody(), StandardCharsets.UTF_8);
 
-        assertThat(response.getHeaders().getContentType().toString()).isEqualTo("text/csv;charset=UTF-8");
+        assertThat(response.getHeaders().getContentType().toString())
+                .isEqualTo("text/csv;charset=UTF-8");
         assertThat(csv).contains(
-                "\"Date,Type,Category,Description,Amount,Notes\"\r\n",
-                "\"' =HYPERLINK(\"\"https://example.invalid\"\",\"\"open\"\")\"",
+                "Date,Type,Category,Description,Amount,Notes\r\n",
+                "\"'=HYPERLINK(\"\"https://example.invalid\"\",\"\"open\"\" )\"",
                 "\"'  +SUM(1,2)\"");
     }
 }
