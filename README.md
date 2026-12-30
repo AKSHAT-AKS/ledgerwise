@@ -76,9 +76,19 @@ The default Compose credentials are for local development only. Override `DB_URL
 
 ## Tests
 
+Run the full test suite:
+
 ```bash
 mvn test
 ```
+
+Run the H2 console security configuration regression tests in isolation:
+
+```bash
+mvn -Dtest=H2ConsoleSecurityConfigurationTest test
+```
+
+These tests load the real `application.properties` resource and verify that the H2 console and remote console access are disabled by default. They also verify that `SPRING_H2_CONSOLE_ENABLED=true` enables the console for local development without changing the remote-access restriction.
 
 A GitHub Actions workflow runs `mvn --batch-mode verify` on pushes and pull requests to `main`.
 
