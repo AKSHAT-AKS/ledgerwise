@@ -34,11 +34,11 @@ class TransactionControllerCsvTest {
 
         assertThat(response.getHeaders().getContentType().toString())
                 .isEqualTo("text/csv;charset=UTF-8");
-        assertThat(csv).isEqualTo(
-                "Date,Type,Category,Description,Amount,Notes\r\n"
-                + "\"2026-12-30\",\"EXPENSE\",\"Food & Dining\","
-                + "\"'=HYPERLINK(\"\"https://example.invalid\"\",\"\"open\"")\","
-                + "\"12.50\",\"'  +SUM(1,2)\"\r\n");
+        String expected = """
+                Date,Type,Category,Description,Amount,Notes
+                "2026-12-30","EXPENSE","Food & Dining","'=HYPERLINK(""https://example.invalid"",""open"")","12.50","'  +SUM(1,2)"
+                """.replace("\n", "\r\n");
+        assertThat(csv).isEqualTo(expected);
     }
 
     @Test
