@@ -40,4 +40,23 @@ class TransactionControllerCsvTest {
                 + "\"'=HYPERLINK(\"\"https://example.invalid\"\",\"\"open\"\")\","
                 + "\"12.50\",\"'  +SUM(1,2)\"\r\n");
     }
+
+    @Test
+    void exportNeutralizesFormulaAfterUnicodeWhitespace() {
+        FinanceService finance = mock(FinanceService.class);
+        FinancialTransaction transaction = new FinancialTransaction();
+        transaction.setTransactionDate(LocalDate.of(2026, 12, 30));
+        transaction.setType(TransactionType.EXPENSE);
+        transaction.setCategory(Category.FOOD);
+        transaction.setDescription("\u2003@SUM(1,2)");
+        transaction.setAmount(new BigDecimal("1.00"));
+        transaction.setNotes("");
+        when(finance.allTransactions()).thenReturn(List.of(transaction));
+
+        ResponseEntity<byte[]> response = new TransactionController(finance).export(
+                null, null, null, null, null);
+        String csv = new String(response.getBody(), StandardCharsets.UTF_8);
+
+        assertThat(csv).contains("\"'\u2003@SUM(1,2)\"");
+    }
 }
