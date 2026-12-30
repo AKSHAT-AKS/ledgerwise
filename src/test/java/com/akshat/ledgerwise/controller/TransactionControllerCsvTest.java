@@ -1,0 +1,40 @@
+package com.akshat.ledgerwise.controller;
+
+import com.akshat.ledgerwise.model.Category;
+import com.akshat.ledgerwise.model.FinancialTransaction;
+import com.akshat.ledgerwise.model.TransactionType;
+import com.akshat.ledgerwise.service.FinanceService;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.ResponseEntity;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+class TransactionControllerCsvTest {
+
+    @Test
+    void exportEscapesCsvSyntaxAndNeutralizesFormulaCells() {
+        FinanceService finance = mock(FinanceService.class);
+        FinancialTransaction transaction = new FinancialTransaction();
+        transaction.setTransactionDate(LocalDate.of(2026, 12, 30));
+        transaction.setType(TransactionType.EXPENSE);
+        transaction.setCategory(Category.FOOD);
+        transaction.setDescription("=HYPERLINK(\"https://example.invalid\",\"open\")");
+        transaction.setAmount(new BigDecimal("12.50"));
+        transaction.setNotes("  +SUM(1,2)");
+        when(finance.allTransactions()).thenReturn(List.of(transaction));
+
+        ResponseEntity<byte[]> response = new TransactionController(finance).export(
+                null, null, null, null, null);
+        String csv = new String(response.getBody(), java.nio.charset.StandardCharsets.UTF_8);
+
+        assertThat(response.getHeaders().getContentType().toString()).isEqualTo("text/csv;charset=UTF-8");
+        assertThat(csv).contains(
+                "\"Date,Type,Category,Description,Amount,Notes\"\r\n",
+                "\"' =HYPERLINK(\"\"https://example.invalid\"\",\"\"open\"\")\"",
+                "\"'  +SUM(1,2)\"");
+    }
+}
