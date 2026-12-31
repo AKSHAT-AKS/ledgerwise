@@ -54,5 +54,11 @@ with sync_playwright() as p:
     page.reload()
     expect(page.locator("#rows tr")).to_have_count(5)
     expect(page.locator("#rows")).to_contain_text("Groceries")
+    # The responsive demo must remain usable without horizontal page overflow.
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.reload()
+    expect(page.get_by_role("heading", name="LedgerWise", exact=True)).to_be_visible()
+    expect(page.locator("#entry button").first).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "Mobile page overflows horizontally"
     assert not errors, errors
     browser.close()
