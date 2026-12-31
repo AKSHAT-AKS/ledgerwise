@@ -24,6 +24,8 @@ This contract defines the minimum boundary for any portfolio-only hosted demonst
 - Disable shared caching for any response that could contain user-specific or demo state.
 - Keep CSRF protection enabled if any browser-accessible state-changing route exists; a read-only demo should not need to exempt write routes.
 - Test unknown routes and unsupported methods, not just the happy-path dashboard.
+- Do not persist profile, transaction, or report data in browser cookies, local storage, or session storage; the demo must remain a fixed synthetic view rather than becoming a client-side personal-data store.
+- Do not register service-worker or offline caches for demo responses unless their contents, invalidation, and lifetime are explicitly reviewed; stale cached reports must not survive a demo reset.
 
 ## Deployment gate
 
@@ -33,7 +35,8 @@ A hosted demo is not ready until all of the following are true:
 2. The dataset is generated and immutable for the lifetime of the demo instance.
 3. Server-side tests prove writes are rejected and reads return only synthetic data.
 4. Browser smoke tests verify the visible demo label, reports, and CSV export.
-5. The deployed commit SHA is recorded and the public runtime is checked after deployment.
-6. No production secrets or real financial records are present in repository files, build logs, or deployment configuration.
+5. Browser tests confirm no profile or report data is persisted in cookies, local storage, or session storage.
+6. The deployed commit SHA is recorded and the public runtime is checked after deployment.
+7. No production secrets or real financial records are present in repository files, build logs, or deployment configuration.
 
 If any item is unmet, keep the application local/private rather than presenting it as a safe public finance demo.
