@@ -77,6 +77,7 @@ public class DemoConfiguration {
                 response.setHeader("X-Frame-Options", "DENY");
                 response.setHeader("Cache-Control", "no-store");
                 response.setHeader("Referrer-Policy", "no-referrer");
+                response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
                 String method = request.getMethod();
                 String path = request.getServletPath();
                 if (path == null || path.isEmpty()) path = request.getRequestURI();
