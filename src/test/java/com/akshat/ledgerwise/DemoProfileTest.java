@@ -33,10 +33,16 @@ class DemoProfileTest {
     @Test
     void writesAndConsoleAreBlocked() throws Exception {
         int before = finance.allTransactions().size();
-        mvc.perform(post("/transactions")).andExpect(status().isMethodNotAllowed());
+        mvc.perform(post("/transactions"))
+            .andExpect(status().isMethodNotAllowed())
+            .andExpect(header().string("Permissions-Policy",
+                "camera=(), microphone=(), geolocation=()"));
         mvc.perform(post("/transactions/1/delete")).andExpect(status().isMethodNotAllowed());
         mvc.perform(post("/budgets")).andExpect(status().isMethodNotAllowed());
-        mvc.perform(get("/transactions/new")).andExpect(status().isForbidden());
+        mvc.perform(get("/transactions/new"))
+            .andExpect(status().isForbidden())
+            .andExpect(header().string("Permissions-Policy",
+                "camera=(), microphone=(), geolocation=()"));
         mvc.perform(get("/h2-console")).andExpect(status().isForbidden());
         assertThat(finance.allTransactions()).hasSize(before);
     }
