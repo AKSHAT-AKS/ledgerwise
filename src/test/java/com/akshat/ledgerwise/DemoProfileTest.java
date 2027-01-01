@@ -72,4 +72,11 @@ class DemoProfileTest {
         mvc.perform(get("/unknown-demo-route")).andExpect(status().isForbidden());
     }
 
+    @Test
+    void browserCapabilitiesAreDisabledInDemo() throws Exception {
+        mvc.perform(get("/health"))
+            .andExpect(status().isOk())
+            .andExpect(header().string("Permissions-Policy",
+                "camera=(), microphone=(), geolocation=()"));
+    }
 }
